@@ -23,10 +23,10 @@ Volt-Base is a modular, high-performance Discord bot boilerplate designed for **
 To create a new project:
 
 ```bash
-bun create volt-base my-bot
-cd my-bot
-bun install
+bun create volt-base@latest
 ```
+
+This will launch the interactive CLI to set up your bot.
 
 ### Running Development
 

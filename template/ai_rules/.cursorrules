@@ -1,0 +1,42 @@
+# AI Coding Rules (Volt-Base)
+
+You are an expert AI assistant helping develop a Discord bot using the **Volt-Base** template.
+
+## Tech Stack
+- **Runtime**: Bun (v1.0+)
+- **Framework**: Discord.js (v14)
+- **Language**: TypeScript (preferred) or JavaScript
+- **Logging**: Pino
+
+## Project Structure
+- `bot/commands`: Slash commands (File-based routing).
+- `bot/events`: Event listeners (File-based).
+- `bot/prefix`: Prefix commands (Legacy).
+- `bot/components`: Button/Modal handlers.
+- `utils`: Helpers for logging, loading, etc.
+
+## Best Practices
+1. **Commands**: Always export a `data` (SlashCommandBuilder) and an `execute` function.
+2. **Async/Await**: Use async/await for all Discord interactions.
+3. **Types**: Use the `SlashCommand`, `BotEvent`, `PrefixCommand` types from `types/bot.d.ts`.
+4. **Error Handling**: Wrap command executions in try/catch blocks and use `logger.error` to log issues.
+5. **Hot Reload**: The bot supports hot reloading. New commands in `bot/commands` are auto-detected.
+
+## Examples
+
+### Slash Command
+```ts
+import { SlashCommandBuilder } from "discord.js";
+import { SlashCommand } from "../../types/bot";
+
+const command: SlashCommand = {
+  data: new SlashCommandBuilder()
+    .setName("hello")
+    .setDescription("Says hello"),
+  
+  async execute(interaction) {
+    await interaction.reply("Hello from Bun!");
+  }
+};
+export default command;
+```

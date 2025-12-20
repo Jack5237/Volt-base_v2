@@ -1,6 +1,7 @@
 import { Events } from "discord.js";
 import { BotEvent } from "../../types/bot";
 import { logger } from "../../utils/logger";
+import { registerCommands } from "../../utils/registrar";
 
 const event: BotEvent<Events.ClientReady> = {
   name: Events.ClientReady,
@@ -10,9 +11,10 @@ const event: BotEvent<Events.ClientReady> = {
     logger.info(`Loaded ${client.commands.size} slash commands.`);
     logger.info(`Loaded ${client.prefixCommands.size} prefix commands.`);
 
-    // Suggestion: Register commands here or in a separate script.
-    // For development, we often rely on global or guild registration.
-    // This starter keeps it simple.
+    // Register commands
+    // In production, you might not want to do this on every restart (due to rate limits),
+    // but for a starter template, it ensures things "just work".
+    await registerCommands();
   },
 };
 

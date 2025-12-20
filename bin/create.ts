@@ -34,10 +34,7 @@ async function main() {
       message: "Language?",
       choices: [
         { title: "TypeScript", value: "ts" },
-        {
-          title: "JavaScript (Not supported yet, defaulting to TS)",
-          value: "js",
-        }, // MVP fallback
+        { title: "JavaScript", value: "js" },
       ],
     },
     {
@@ -58,6 +55,17 @@ async function main() {
       type: "text",
       name: "token",
       message: "Discord Bot Token (optional)?",
+    },
+    {
+      type: "text",
+      name: "token",
+      message: "Discord Bot Token (optional)?",
+    },
+    {
+      type: "confirm",
+      name: "aiEnhance",
+      message: "Add AI/LLM Cursor Rules (for easy coding with AI)?",
+      initial: true,
     },
   ]);
 
@@ -101,7 +109,67 @@ async function main() {
   const pkgPath = path.join(projectDir, "package.json");
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
   pkg.name = response.projectName;
+
+  if (response.language === "js") {
+    // Modify package.json for JS
+    pkg.main = "index.js";
+    pkg.scripts.dev = "bun --hot index.js | pino-pretty";
+    pkg.scripts.start = "bun index.js";
+    delete pkg.devDependencies.typescript;
+    delete pkg.devDependencies["@types/bun"];
+  }
+
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
+
+  // 3.5 Convert to JS if selected
+  if (response.language === "js") {
+    console.log(cyan("Converting to JavaScript..."));
+    const glob = new Bun.Glob("**/*.ts");
+    const transpiler = new Bun.Transpiler({ loader: "ts" });
+
+    // We scan before deleting because modifying fs while scanning can be tricky.
+    const filesToConvert: string[] = [];
+    for await (const file of glob.scan({ cwd: projectDir })) {
+      filesToConvert.push(path.join(projectDir, file));
+    }
+
+    for (const filePath of filesToConvert) {
+      if (filePath.endsWith(".d.ts")) {
+        fs.removeSync(filePath); // Remove type definitions
+        continue;
+      }
+
+      const tsContent = fs.readFileSync(filePath, "utf-8");
+      // Transpile
+      try {
+        const jsContent = transpiler.transformSync(tsContent);
+        const jsPath = filePath.replace(/\.ts$/, ".js");
+        fs.writeFileSync(jsPath, jsContent);
+        fs.removeSync(filePath);
+      } catch (e) {
+        console.error(red(`Failed to convert ${filePath} to JS.`), e);
+      }
+    }
+
+    // Handle tsconfig -> jsconfig
+    const tsconfigPath = path.join(projectDir, "tsconfig.json");
+    if (fs.existsSync(tsconfigPath)) {
+      fs.removeSync(tsconfigPath);
+      const jsconfig = {
+        compilerOptions: {
+          module: "esnext",
+          target: "esnext",
+          moduleResolution: "bundler",
+          checkJs: false,
+          allowJs: true,
+        },
+      };
+      fs.writeFileSync(
+        path.join(projectDir, "jsconfig.json"),
+        JSON.stringify(jsconfig, null, 2)
+      );
+    }
+  }
 
   // 4. Handle Prefix Commands option
   if (!response.usePrefix) {
@@ -117,7 +185,24 @@ async function main() {
     indexContent = indexContent.replace(/import.*prefix\.loader.*\n/, "");
     indexContent = indexContent.replace(/await loadPrefixCommands\(\);\n/, "");
     fs.writeFileSync(path.join(projectDir, "index.ts"), indexContent);
+    indexContent = indexContent.replace(/import.*prefix\.loader.*\n/, "");
+    indexContent = indexContent.replace(/await loadPrefixCommands\(\);\n/, "");
+    fs.writeFileSync(path.join(projectDir, "index.ts"), indexContent);
   }
+
+  // 5. Handle AI Enhancements
+  if (response.aiEnhance) {
+    const aiSrc = path.join(templateDir, "ai_rules/.cursorrules");
+    const aiDest = path.join(projectDir, ".cursorrules");
+    if (fs.existsSync(aiSrc)) {
+      await fs.copy(aiSrc, aiDest);
+      console.log(cyan("  🤖 AI Rules added!"));
+    }
+  }
+
+  // 6. Cleanup template artifacts NOT meant for the user
+  const templateOne = path.join(projectDir, "ai_rules");
+  if (fs.existsSync(templateOne)) fs.removeSync(templateOne);
 
   // 5. Success
   console.log(green("\n✅ Project created successfully!"));
