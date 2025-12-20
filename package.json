@@ -1,0 +1,22 @@
+{
+  "name": "volt-base",
+  "version": "1.0.0",
+  "description": "Bun-first Discord bot starter template with hot-reloading and modular design.",
+  "main": "index.ts",
+  "bin": {
+    "create-volt-base": "./bin/create.ts"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "prompts": "^2.4.2",
+    "kleur": "^4.1.5",
+    "fs-extra": "^11.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/prompts": "^2.4.9",
+    "@types/fs-extra": "^11.0.4"
+  }
+}
