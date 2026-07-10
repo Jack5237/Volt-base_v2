@@ -1,65 +1,77 @@
-# ⚡ Volt-Base
+# Volt-Base
 
-**A Bun-first Discord bot starter template.**
+Volt-Base is a Bun-first generator for a modular Discord.js bot. It provides TypeScript and
+JavaScript project variants, slash and optional prefix commands, strict configuration, structured
+logging, transactional module loading, tests, and a locked CI baseline.
 
-<div align="center">
-  <img src="https://img.shields.io/badge/Bun-1.0+-black?style=for-the-badge&logo=bun" alt="Bun v1.0+">
-  <img src="https://img.shields.io/badge/Discord.js-14-blue?style=for-the-badge&logo=discord" alt="Discord.js v14">
-  <img src="https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript" alt="TypeScript">
-</div>
+This repository is a production-oriented starter, not a managed bot platform. Operators remain
+responsible for Discord application configuration, secret storage, capacity planning, alerting,
+backups for application data, and testing their own command logic.
 
-## 📖 Introduction
+## Supported toolchain
 
-Volt-Base is a modular, high-performance Discord bot boilerplate designed for **Bun**. It comes pre-configured with hot-reloading, an event/command handler, and a clean project structure to help you build scalable bots instantly.
+| Component | Supported version |
+| --- | --- |
+| Bun | 1.3.14 |
+| Discord.js | 14.26.4 |
+| TypeScript variant | 7.0.2 |
+| Production host | Linux; other platforms are development conveniences only |
 
-## 🚀 Getting Started
+Dependencies are deliberately pinned. Dependabot proposes updates, and CI validates the complete
+generator matrix before an update can merge.
 
-### Prerequisites
-
-- [Bun](https://bun.sh) installed.
-
-### Installation
-
-To create a new project:
-
-```bash
-bun create volt-base@latest
-```
-
-This will launch the interactive CLI to set up your bot.
-
-### Running Development
+## Create a bot
 
 ```bash
+bunx create-volt-base my-bot
+cd my-bot
+bun run check
 bun run dev
 ```
 
-This starts the bot in hot-reload mode. Changes to commands and events will automatically reload!
+Run `bunx create-volt-base --help` for language, prefix-command, install, Git, output-directory, and
+non-interactive options. The default install produces and retains `bun.lock`; commit it before
+enabling the generated CI workflow. If generation used `--no-install`, run `bun install` first.
 
-## 📂 Project Structure
+Copy `.env.example` to `.env` and provide a Discord bot token. Never pass a token as a CLI argument
+or commit `.env`.
 
+## What is included
+
+- TypeScript and checked JavaScript variants protected by generator contract tests.
+- Slash commands and optional legacy prefix commands with feature-derived Discord intents.
+- Strict loaders that validate modules before replacing live registries.
+- Centralized interaction errors, bounded cooldown state, lifecycle timeouts, and graceful shutdown.
+- JSON logging with secret redaction, liveness/readiness probes, and bounded Prometheus metrics.
+- Biome, Bun tests, locked installs, dependency audit, CodeQL, dependency review, and secret scanning.
+
+Development uses `bun --hot`, which reloads the module graph. Treat it as a development feature;
+production should use `bun run start` under a supervisor and should restart after deployments.
+
+## Repository checks
+
+```bash
+bun install --frozen-lockfile
+bun run check
+bun run audit
+bun run package:verify
 ```
-├── bot/
-│   ├── commands/   # Slash commands
-│   ├── events/     # Event listeners
-│   ├── prefix/     # Legacy prefix commands (optional)
-│   ├── components/ # Button/Modal handlers
-│   └── loaders/    # Logic for loading modules
-├── config/         # Environment & Constants
-└── utils/          # Logger, Hot-reload logic
-```
 
-## ✨ Features
+`bun run check` is the authoritative local gate: root/template typechecks, template tests, the full
+generator variant suite, linting, and committed CLI build parity. CI executes the same gate.
 
-- **Hot-Reloading**: Edit commands/events while the bot is running.
-- **Pino Logger**: Structured, pretty logging.
-- **TypeScript**: Full type safety.
-- **Modular Loaders**: Scalable architecture.
+## Documentation
 
-## 🤝 Contributing
+- [Architecture](docs/ARCHITECTURE.md)
+- [Production deployment and rollback](docs/DEPLOYMENT.md)
+- [Operations and troubleshooting](docs/OPERATIONS.md)
+- [Incident response](docs/INCIDENT_RESPONSE.md)
+- [Release process](docs/RELEASING.md)
+- [Generated-project upgrades](docs/UPGRADING.md)
+- [Security policy](SECURITY.md)
+- [Architecture decisions](docs/adr/README.md)
+- [Contributing](CONTRIBUTING.md)
 
-Contributions are welcome! Pull requests will be reviewed.
+## License
 
----
-
-Made with ❤️ by Volt-Base Team.
+MIT. See [LICENSE](LICENSE).
