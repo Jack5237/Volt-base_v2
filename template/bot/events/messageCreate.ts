@@ -1,11 +1,11 @@
 import { Events } from "discord.js";
-import { BotEvent, PrefixCommand } from "../../types/bot";
+import type { BotEvent } from "../../types/bot";
 import { logger } from "../../utils/logger";
 
 const event: BotEvent<Events.MessageCreate> = {
   name: Events.MessageCreate,
   async execute(client, message) {
-    if (message.author.bot) return;
+    if (!client.runtime.acceptingWork || message.author.bot) return;
 
     const prefix = client.config.prefix;
     if (!message.content.startsWith(prefix)) return;
@@ -22,8 +22,16 @@ const event: BotEvent<Events.MessageCreate> = {
     try {
       await command.execute(message, args, client);
     } catch (error) {
-      logger.error(`Error executing prefix command ${commandName}`, error);
-      message.reply("There was an error executing that command.");
+      logger
+        .child({ command: commandName, guild: message.guildId ?? undefined })
+        .error("Prefix command execution failed", error);
+      try {
+        await message.reply("There was an error executing that command.");
+      } catch (replyError) {
+        logger
+          .child({ command: commandName, guild: message.guildId ?? undefined })
+          .error("Failed to send prefix command error response", replyError);
+      }
     }
   },
 };

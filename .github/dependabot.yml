@@ -1,0 +1,36 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/New_York
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    groups:
+      development-dependencies:
+        dependency-type: development
+
+  - package-ecosystem: npm
+    directory: /template
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:15"
+      timezone: America/New_York
+    open-pull-requests-limit: 5
+    labels: [dependencies, template]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [dependencies, github-actions]
+
+  - package-ecosystem: github-actions
+    directory: /template
+    schedule:
+      interval: monthly
+    labels: [dependencies, github-actions, template]

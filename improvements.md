@@ -1,8 +1,8 @@
-# ⚡ Volt-Base Improvements
+# Volt-Base Improvements
 
 Here are some ideas for future improvements to the Volt-Base ecosystem:
 
-## 🛠️ CLI Enhancements
+## CLI Enhancements
 
 - [ ] **Package Manager Selection**: Allow users to choose between `bun`, `npm`, `pnpm`, or `yarn` (though default to Bun).
 - [ ] **Docker Support**: Add an option to generate a `Dockerfile` and `docker-compose.yml`.
@@ -12,14 +12,14 @@ Here are some ideas for future improvements to the Volt-Base ecosystem:
   - [ ] Web Dashboard (simple Express/Hono server)
   - [ ] Sharding Manager
 
-## 🤖 Bot Features
+## Bot Features
 
 - [ ] **Middleware System**: Add a middleware layer for commands (e.g., cooldowns, permissions).
 - [ ] **Localization (i18n)**: Built-in support for multi-language bots.
 - [ ] **Voice Support**: Add a basic music/voice example using `@discordjs/voice`.
 - [ ] **Pagination Utility**: A re-usable utility for paginating embeds.
 
-## 📦 Dev Experience
+## Dev Experience
 
 - [ ] **ESLint / Prettier**: Add strict linting configurations out-of-the-box.
 - [ ] **Unit Tests**: Add a testing framework (like `bun:test`) with example tests for commands.
