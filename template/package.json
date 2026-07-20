@@ -17,7 +17,7 @@
     "check": "bun run typecheck && bun run lint && bun run test"
   },
   "dependencies": {
-    "discord.js": "14.26.4"
+    "discord.js": "14.27.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.3",
